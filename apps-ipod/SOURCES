@@ -239,6 +239,7 @@ games/arcade/core_colour.c
 games/arcade/core_draw.c
 games/arcade/core_input.c
 games/arcade/present.c
+games/arcade/fit.c
 games/arcade/core_sound.c
 games/arcade/sys_actors.c
 games/arcade/sys_plane.c

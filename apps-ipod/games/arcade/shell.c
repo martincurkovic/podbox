@@ -50,6 +50,7 @@
 #include "widgets/splash.h"
 #include "root_menu.h"        /* GO_TO_* */
 #include "games/arcade/arcade.h"
+#include "games/arcade/fit.h"
 #include "games/arcade/shell.h"
 #include "games/arcade/shell_tracks.h"
 #include "games/arcade/shell_score.h"
@@ -710,13 +711,18 @@ static void present_wait(void)
 }
 
 /* Panel rows to a game row: two where the screen is twice the game's 160
- * wide, else one, as on the iPod 4G's 160x128 and the Photo's 220x176,
- * centred on it */
+ * wide, else one, as on the iPod 4G's 160x128, centred in its height. A
+ * panel in between takes the picture stretched (fit.h). */
 #define PRESENT_SCALE (LCD_WIDTH >= 2 * 160 ? 2 : 1)
-#define PRESENT_X0    ((LCD_WIDTH - 160 * PRESENT_SCALE) / 2)
 #define PRESENT_Y0    ((LCD_HEIGHT - 120 * PRESENT_SCALE) / 2)
 
-#if PRESENT_SCALE == 1
+#if ARCADE_STRETCH
+static void present_rows(const struct arcade_screen *s, void *fb, int stride,
+                         int r0, int r1)
+{
+    fit_rows(s->px, fb, stride, r0, r1);
+}
+#elif PRESENT_SCALE == 1
 static void present_rows(const struct arcade_screen *s, void *fb, int stride,
                          int r0, int r1)
 {
@@ -724,8 +730,7 @@ static void present_rows(const struct arcade_screen *s, void *fb, int stride,
 
     for (int y = r0; y <= r1; y++) {
         const uint8_t *src = s->px + y * s->width;
-        uint16_t *d = (uint16_t *)fb + (PRESENT_Y0 + y) * stride
-                      + PRESENT_X0;
+        uint16_t *d = (uint16_t *)fb + (PRESENT_Y0 + y) * stride;
 
         for (int x = 0; x < w; x++)
             d[x] = (uint16_t)lut2[src[x]];
@@ -816,6 +821,9 @@ static void present(struct vm *vm, bool all)
 
     if (s->palette_changed || all) {
         arcade_present_lut(s, lut2, pack);
+#if ARCADE_STRETCH
+        fit_palette(lut2);
+#endif
         all = true;
     }
     int r0 = all ? 0 : s->dirty_lo, r1 = all ? s->height - 1 : s->dirty_hi;
@@ -841,6 +849,9 @@ static void present(struct vm *vm, bool all)
     }
     int stride = (int)(FBADDR(0, 1) - FBADDR(0, 0));
     int first = -1, last = -1;
+#if ARCADE_STRETCH
+    fit_begin();
+#endif
     for (int y = 0; y < s->height; y++) {
         bool dirty = y >= r0 && y <= r1, swept = y >= sw0 && y < sw1;
         if (!dirty && !swept)
@@ -867,6 +878,9 @@ static void present(struct vm *vm, bool all)
     if (first >= 0) {
 #ifdef HAVE_LCD_UPDATE_ASYNC
         lcd_update_start(first * 2, (last - first + 1) * 2);
+#elif ARCADE_STRETCH
+        lcd_update_rect(0, ARCADE_STRETCH_TOP + fit_top(first), LCD_WIDTH,
+                        fit_end(last) - fit_top(first));
 #else
         lcd_update_rect(0, PRESENT_Y0 + first * PRESENT_SCALE, LCD_WIDTH,
                         (last - first + 1) * PRESENT_SCALE);
