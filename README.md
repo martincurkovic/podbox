@@ -819,6 +819,8 @@ you want [Rockbox](https://www.rockbox.org) itself, which supports 80+ players.
 
 ### On the iPod Photo and iPod Color
 
+<img src="docs/podbox/images/ss_grid_ipodcolor.png" alt="PodBox on the iPod Photo: albums, Now Playing, Album Covers and the iClassic themes"/>
+
 PodBox on the Photo and Color is drawn for their 220x176 screen.
 
 - **Two themes made for it come in its zip**: Scrim 220, which it starts on, and iClassic 220 in
@@ -1448,10 +1450,22 @@ licences of everything inside it in full, in `LICENSES.txt`.
   - Artwork: Arielle Corbeau - [Website](https://www.instagram.com/ariellecorbeau)
 - Battles - Glass Drop - [Website](https://battles.warp.net/)
   - Artwork: Lesley Unruh - [Website](http://www.unruhphoto.com)
+- Bring Me The Horizon - That's The Spirit
+  - Artwork: Maxim Scott
+- Burial - Untrue - [Website](https://burial.bandcamp.com)
+  - Artwork: Burial
+- Chase & Status - What Came Before
+  - Artwork: Crown & Owls
+- Daft Punk - Discovery - [Website](https://daftpunk.com)
+  - Artwork: Mitchell Feinberg (photography)
 - Everything Everything - Get To Heaven - [Website](https://everything-everything.co.uk/)
   - Artwork: Andrew Archer - [Website](https://www.andrewarcher.com)
 - Kowloon - Come Over - [Website](https://www.kowloonkowloon.com/)
   - Artwork: Ram Han - [Website](https://www.instagram.com/ram__han/)
+- MGMT - Oracular Spectacular - [Website](https://whoismgmt.com)
+  - Artwork: Josh Cheuse
+- Pendulum - Hold Your Colour - [Website](https://www.pendulum.com)
+  - Artwork: Foldesign
 - POLKADOT STINGRAY - 全知全能 - [Website](https://polkadot-stingray.jp/)
   - Artwork: Shizuku (雫) - [Website](https://www.instagram.com/plkshizuku/)
 - Sabrina Carpenter - Man's Best Friend - [Website](https://www.sabrinacarpenter.com/)
