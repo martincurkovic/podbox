@@ -365,22 +365,51 @@ bool lcd_active(void)
     return lcd_on;
 }
 
-/* Off blanks the screen and stops updates. The panel stays powered, as there
- * is no sequence here to wake it from standby with. */
+/* Standby and back for a type 2 panel (sequences from Rockbox FS#10034). The
+ * panel keeps the rest of its setup, from lcd_init_device(), through it. */
+static void lcd_standby(bool standby)
+{
+    if (lcd_type != 2)
+        return;
+
+    lcd_cmd_data(0x00EF, 0x0000);
+    if (standby)
+    {
+        lcd_cmd_data(0x0080, 0x0000);
+        udelay(1000);
+        lcd_cmd_data(0x0001, 0x0001);
+    }
+    else
+    {
+        lcd_cmd_data(0x0001, 0x0000);
+        lcd_cmd_data(0x0080, 0x0001);
+        udelay(1000);
+        lcd_cmd_data(0x007E, 0x0005);
+        lcd_cmd_data(0x007F, 0x0001);
+    }
+}
+
+/* Off blanks the screen, stops updates and puts a type 2 panel in standby.
+ * Other types stay powered, as there is no tested sequence to wake them. */
 void lcd_enable(bool on)
 {
     if (on == lcd_on)
         return;
     if (on)
     {
+        lcd_standby(false);
+        /* updates resume only now, the panel out of standby */
         lcd_on = true;
         lcd_update();
         send_event(LCD_EVENT_ACTIVATION, NULL);
+        /* the frame is on the panel before the light is */
+        sleep(HZ/50);
     }
     else
     {
         lcd_blank();
         lcd_on = false;
+        lcd_standby(true);
     }
 }
 #endif /* HAVE_LCD_ENABLE */

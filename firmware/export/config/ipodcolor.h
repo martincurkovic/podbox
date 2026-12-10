@@ -90,7 +90,8 @@
 /* Idle, a held Play and the Sleep Timer sleep instead of powering off
    (idle_sleep.c) */
 #define HAVE_IDLE_SLEEP
-/* lcd_enable() blanks the panel, which reads without its light */
+/* lcd_enable() blanks the panel, which reads without its light, and stands a
+   type 2 one by */
 #define HAVE_LCD_ENABLE
 #ifndef SIMULATOR
 /* The WM8975's DACs and outputs off and its clock stopped while asleep with
