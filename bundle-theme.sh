@@ -38,7 +38,7 @@ if [ "$MODEL" = ipod4g ]; then
     THEMES="iclassic160 scrim160"
     DEFAULT_CONFIG="default-config-ipod4g.cfg"
 elif [ "$MODEL" = ipodcolor ]; then
-    THEMES="scrim220"
+    THEMES="iclassic220 scrim220"
     DEFAULT_CONFIG="default-config-ipodcolor.cfg"
 else
     THEMES="iclassic_square scrim"
@@ -57,6 +57,11 @@ for theme in $THEMES; do
     fi
     cp -R "$ROOT/themes/$theme/.rockbox/." "$STAGE/.rockbox/"
 done
+# iClassic 220 draws in the 320x240 iClassic's faces, so they are not kept twice
+if [ "$MODEL" = ipodcolor ]; then
+    mkdir -p "$STAGE/.rockbox/fonts"
+    cp "$ROOT/themes/iclassic_square/.rockbox/fonts/"* "$STAGE/.rockbox/fonts/"
+fi
 # The firmware reads this only when the player has no config.cfg of its own,
 # so shipping it never takes an existing player's settings with it. Never
 # ship config.cfg itself: that file is the device's, and an install that
