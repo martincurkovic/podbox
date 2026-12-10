@@ -552,9 +552,6 @@ enum {
 };
 
 extern bool lcd_active(void);
-#elif defined(IPOD_COLOR)
-/* The panel has no standby yet, so it is always showing */
-static inline bool lcd_active(void) { return true; }
 #endif
 
 #ifdef HAVE_LCD_SHUTDOWN

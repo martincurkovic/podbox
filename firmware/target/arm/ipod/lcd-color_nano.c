@@ -31,6 +31,9 @@
 #include "system.h"
 #include "hwcompat.h"
 #include "backlight-target.h"
+#ifdef HAVE_LCD_ENABLE
+#include "events.h"
+#endif
 
 /* LCD command codes for HD66789R */
 #define LCD_CNTL_RAM_ADDR_SET           0x21
@@ -40,6 +43,11 @@
 
 /*** globals ***/
 int lcd_type = 1; /* 0,2 = "old" Color/Photo; 1,3 = similar to HD66789R */
+
+#ifdef HAVE_LCD_ENABLE
+/* False while the screen is blanked: updates are dropped */
+static bool lcd_on = true;
+#endif
 
 static inline void lcd_wait_write(void)
 {
@@ -215,6 +223,11 @@ void lcd_blit_yuv(unsigned char * const src[3],
     int z;
     unsigned char const * yuv_src[3];
 
+#ifdef HAVE_LCD_ENABLE
+    if (!lcd_on)
+        return;
+#endif
+
     width  = (width  + 1) & ~1; /* ensure width is even  */
     height = (height + 1) & ~1; /* ensure height is even */
 
@@ -272,6 +285,11 @@ void lcd_update_rect(int x, int y, int width, int height)
 {
     unsigned long *addr;
 
+#ifdef HAVE_LCD_ENABLE
+    if (!lcd_on)
+        return;
+#endif
+
     /* Ensure both x and width are even to be able to read 32-bit aligned 
      * data from lcd_framebuffer */
     x     =  x & ~1;            /* use the smaller even number */
@@ -323,3 +341,46 @@ void lcd_update(void)
 {
     lcd_update_rect(0, 0, LCD_WIDTH, LCD_HEIGHT);
 }
+
+#ifdef HAVE_LCD_ENABLE
+/* Black over the whole panel, the framebuffer left as it is */
+static void lcd_blank(void)
+{
+    static unsigned long black[LCD_WIDTH/2];
+
+    lcd_setup_drawing_region(0, 0, LCD_WIDTH, LCD_HEIGHT);
+    for (int y = 0; y < LCD_HEIGHT; y++)
+    {
+        LCD2_BLOCK_CTRL   = 0x10000080;
+        LCD2_BLOCK_CONFIG = 0xc0010000 | (sizeof(black) - 1);
+        LCD2_BLOCK_CTRL   = 0x34000000;
+        lcd_write_line(LCD_WIDTH, black);
+        while (!(LCD2_BLOCK_CTRL & LCD2_BLOCK_READY));
+        LCD2_BLOCK_CONFIG = 0;
+    }
+}
+
+bool lcd_active(void)
+{
+    return lcd_on;
+}
+
+/* Off blanks the screen and stops updates. The panel stays powered, as there
+ * is no sequence here to wake it from standby with. */
+void lcd_enable(bool on)
+{
+    if (on == lcd_on)
+        return;
+    if (on)
+    {
+        lcd_on = true;
+        lcd_update();
+        send_event(LCD_EVENT_ACTIVATION, NULL);
+    }
+    else
+    {
+        lcd_blank();
+        lcd_on = false;
+    }
+}
+#endif /* HAVE_LCD_ENABLE */

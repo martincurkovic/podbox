@@ -220,8 +220,8 @@ balance it has when loud. Off on a dock, car or USB DAC.
 [loudness reference]
 The volume you play music loud at with these headphones. At or above it
 Loudness Compensation does nothing; below it the bass lift grows as you turn
-down, up to 12 dB. It can be set up to +6 dB on the iPod Video and the iPod
-4G, and +12 dB on the iPod Classic.
+down, up to 12 dB. It can be set up to +6 dB on the iPod Video, the 4G and the
+Photo, and +12 dB on the iPod Classic.
 
 [balance]
 Shifts the output towards one ear. Meant for correcting a hearing difference or
@@ -1574,8 +1574,8 @@ screen goes dark and everything stays in memory, so any button wakes it where
 it was, with no start-up. Zero never sleeps.
 
 Holding Play for about 3 seconds also puts it to sleep, and holding it about 3
-seconds more switches it off; the iPod Video and 4G do not switch off while
-charging. On the 4G the screen is blank while it sleeps.
+seconds more switches it off; the iPod Video, 4G and Photo do not switch off while
+charging. On the 4G and the Photo the screen is blank while it sleeps.
 
 [sleep poweroff]
 How long the player may sleep on battery before it switches itself off.
