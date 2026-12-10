@@ -32,7 +32,7 @@
 #
 # An album's header, over its tracks, a book's over its chapters and a
 # show's over its episodes, unless album header is off in
-# scrim.preferences. A show's is short when its notes are on, so three
+# scrim.preferences. A show's is short when its notes are on, so two
 # rows fit between the two.
 %?and(%LH,%if(%ft(themes/scrim220.preferences,album header:),!=,off))<%?and(%LD,%if(%ft(themes/scrim220.preferences,episode notes:),!=,off))<%dr(3,26,214,40,ffffff,-,3,5)|%dr(3,26,214,46,ffffff,-,3,5)>>
 #
@@ -93,11 +93,11 @@
 # and a show's episodes
 %Vi(album,5,75,210,100,-)
 #
-# A show's episodes with their notes: three rows between a short header
+# A show's episodes with their notes: two rows between a short header
 # and the notes
 %Vi(shownotes,5,69,210,50,-)
 #
-# Album and artist art rows: four of them at 48px, the list a little
+# Album and artist art rows: four of them at 38px, the list a little
 # taller than the others for it
 %Vi(art,5,24,210,152,-)
 #

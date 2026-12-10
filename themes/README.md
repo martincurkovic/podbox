@@ -17,6 +17,11 @@ For the iPod Classic and iPod Video: the theme PodBox starts with on them.
 For the iPod Classic and iPod Video.
 [Click for more information](iclassic_square/README.md)
 
+## For the iPod Photo and iPod Color
+
+Scrim 220, which they start with, and iClassic 220 in its original, light and dark versions:
+Scrim and iClassic Square at 220x176.
+
 ## For the iPod 4G
 
 [Scrim 160](scrim160/README.md), which the 4G starts with, and

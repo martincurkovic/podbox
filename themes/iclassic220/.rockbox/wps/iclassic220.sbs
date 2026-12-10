@@ -44,7 +44,7 @@
 %Vl(Pane,127,118,90,15,-)
 %Cd(framed,-,-,-,-,reflect,35)
 #
-#- Or the cover filling the pane, its middle 160 of 220 columns, as the
+#- Or the cover filling the pane, its middle 96 of 156 columns, as the
 #  iPod shows it. Its %Cl claims a second art size whether shown or not
 %Vl(Bleed,124,20,96,156,2)%Vy%Vg(d8d8d8,a0a0a0,ffffff)
 %?C<|%ac%Vs(gradient)b>
@@ -59,10 +59,10 @@
 %?if(%cs,=,22)<|%?Ld<|%?and(%LH,%if(%ft(themes/iclassic220.preferences,album_header:),!=,off))<%Vd(AlbumHead)%?LH(artist)<%Vd(AlbumArtist)>|%?or(%if(%cs,=,1),%if(%cs,=,6),%if(%cs,=,12),%if(%cs,=,15),%if(%cs,=,16),%if(%cs,=,19),%and(%if(%cs,=,8),%or(%if(%Lt,=,Rockbox),%if(%Lt,=,%Sx(Music)),%if(%Lt,=,%Sx(Audiobooks)),%if(%Lt,=,%Sx(Podcasts)),%if(%Lt,=,%Sx(Custom menu)))),%and(%if(%cs,=,38),%if(%Lt,=,%Sx(Books))))<%?if(%ft(themes/iclassic220.preferences,menu_cover:),=,framed)<%Vd(Pane)|%Vd(Bleed)>|>>>>
 %?and(%LD,%if(%ft(themes/iclassic220.preferences,episode_notes:),!=,off))<%Vd(Notes)>
 #
-#Rows, as the iPod's: art 44 across the whole screen, five full covers
-#to the page; an album's tracks 24, numbered, under its header, in a
+#Rows, as the iPod's: art 36 across the whole screen, four full covers
+#to the page; an album's tracks 26, numbered, under its header, in a
 #wider column on an album of several discs; any
-#other list 24, a menu's beside the pane and the rest across the screen,
+#other list 26, a menu's beside the pane and the rest across the screen,
 #each row choosing as it draws: the title it goes by is a draw behind
 #when %Lb renders. A menu is the main menu, settings and the library's
 #Music, Audiobooks, Podcasts and custom menus; in the library, Rockbox
@@ -73,9 +73,9 @@
 %Vi(list,0,20,124,156,3)%Vb(ffffff)%Vf(000000)
 %Vi(full,0,20,220,156,3)%Vb(ffffff)%Vf(000000)
 %Vi(album,0,71,220,105,3)%Vb(ffffff)%Vf(000000)
-#- Under the header, over the notes: four rows
+#- Under the header, over the notes: two rows
 %Vi(albumnotes,0,71,220,63,3)%Vb(ffffff)%Vf(000000)
-#- Over the notes: seven rows
+#- Over the notes: four rows
 %Vi(notes,0,20,220,112,3)%Vb(ffffff)%Vf(000000)
 #- Cover Flow takes the whole screen, title bar and all
 %Vi(covers,0,0,220,176,-)
@@ -187,7 +187,7 @@
 %Vl(AlbumHead,48,54,168,15,5)%Vk(22,47)%Vf(888888)
 %s%?if(%LH,=,show)<%LH(tracks) %Sx(episodes)|%?LH(year)<%LH(year) · >%?if(%LH,=,book)<%LH(tracks) %Sx(chapters)%?LH(length)< · %LH(length)>|%LH(tracks) %Sx(tracks)>>
 #- The rule under it, in a row of its own: each scroll step of a line
-#  above clears that line's box, so none of them reaches row 95
+#  above clears that line's box, so none of them reaches row 70
 %Vl(AlbumHead,0,70,220,1,-)
 %dr(0,0,220,1,d8d8d8)
 #

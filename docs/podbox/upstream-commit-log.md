@@ -225,7 +225,7 @@ upstream reverses itself (`git log --oneline <base>..rockbox/master --
 | 2026-08-25 | `3f1ec2385f` | FS#13988: Hungarian translation update | **N/A** | Translation. |
 | 2026-08-25 | `fd2b070bb1` | FS#13984: Rockbox Utility SAPI5 voice volume control | **Adopted (in part)** | `tools/sapi_voice.vbs` only. |
 | 2026-08-28 | `8536d981a8` | checkwps: print the file name extension instead of "WPS" | **Adopted** | Conflicts in `tools/checkwps/checkwps.c`: take upstream's `parsed OK` line and keep this fork's `--viewports` block after it. |
-| 2026-08-28 | `70fd3e1f1e` | ipodcolor: fall back to UDMA 1 | **N/A** | The 5G keeps UDMA 2. |
+| 2026-08-28 | `70fd3e1f1e` | ipodcolor: fall back to UDMA 1 | **Adopted** | The Photo and Color are a target. |
 | 2026-08-28 | `28e5a125ab` | configure: macos: fix checkwps error messages | **N/A** | macOS only. |
 | 2026-09-11 | `b7fe01393a` | usb-drv-arc: defer SET_ADDRESS until status completion | **Superseded** | The fix this fork carried as `0f1436aea2`. Both replaced by `841007dfa1`. |
 | 2026-09-20 | `841007dfa1` | usb: let controller drivers handle SET_ADDRESS requests | **Adopted** | It broke hosts that send `SET_ADDRESS` first. Fixed here (`a0103fa46a`); see `upstream-divergence.md`. |

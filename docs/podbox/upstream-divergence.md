@@ -63,7 +63,7 @@ fork's USB work; the `tools/` changes are this fork's.
 | `drivers/lcd-color-common.c`, `export/lcd.h` | New `lcd_alpha_bitmap_part_img()`; `lcd.h` declares it and `lcd_alpha_bitmap_part()` | Draws an image through an alpha mask, for rounded corners on `%dr`, `%Cl` and `%La`. |
 | `drivers/lcd-16bit-common.c` | `lcd_alpha_bitmap_part_mix()`'s `DRMODE_FG` case skips fully transparent pixels | Every anti-aliased glyph gets cheaper. The local must not be named `alpha`, which `READ_ALPHA()` uses. |
 | `drivers/rtc/rtc_pcf50605.c` | Alarm code wrapped in `#ifdef HAVE_RTC_ALARM` | The 5G undefines it, and this was the one RTC driver without the guard. |
-| `export/system.h`, `target/arm/pp/debug-pp.c` | New `dbg_hw_info_lines()` for `IPOD_6G`, `IPOD_VIDEO` and `IPOD_4G`; `debug-pp.c`'s `dbg_hw_info()` becomes it | Hardware info as a themed list. `debug-pp.c` is shared by every PP target, and the others now have no `dbg_hw_info()`. |
+| `export/system.h`, `target/arm/pp/debug-pp.c` | New `dbg_hw_info_lines()` for `IPOD_6G`, `IPOD_VIDEO`, `IPOD_4G` and `IPOD_COLOR`; `debug-pp.c`'s `dbg_hw_info()` becomes it | Hardware info as a themed list. `debug-pp.c` is shared by every PP target, and the others now have no `dbg_hw_info()`. |
 | `common/dircache.c`, `include/dircache.h` | New `dircache_is_ready()`, `dircache_foreach_name()`, `dircache_get_index_path()` | Whole-player search from the cache. The sweep takes the filesystem lock as **reader**, so audio buffering is not held off, and `dircache_is_ready()` reads unlocked so it does not wait out a scan. `dircache_get_index_path()` returns -1 for an out-of-range or freed index, which a caller holding one across a rebuild can have. |
 | `target/arm/ipod/video/lcd-video.c` | `lcd_sleep()` calls `cpu_idle_mode(true)`, `lcd_awake()` `cpu_idle_mode(false)` | With the LCD asleep, the 5G runs unboosted at 24 MHz with the PLL off rather than 30 MHz on it. Audio is clocked from the 24 MHz oscillator, so playback is unaffected; a boost relocks the PLL first. |
 | `target/arm/ipod/video/lcd-e2-video.c`, `.h` (new), `SOURCES` | While playback plays, the UI thread's whole-width updates of 16 rows or more go to the BCM by the PP's second DMA engine (`0x6000_8000`), in pieces of up to 64 KB, yielding while each moves; unboosted, it sleeps a tick through a big piece. A piece that never ends turns the engine off until the next boot, and the CPU sends the rest; a stopped piece is waited out, up to 20 ms, before the CPU writes. Also a recursive mutex, the port lock, for every thread-level BCM port user; a caller that cannot take it (interrupts off, as in a panic) stops a piece in flight first, and the CPU then resends that piece. Ported from ProkBox5g's `e2-port.c`, keeping its copyright | A whole frame held the CPU for about 10 ms boosted and 27 ms unboosted; the codec and the idle core get that time instead. The push itself lands about half as late again, so with nothing playing, when no one wants the time, the CPU copies. The general DMA engine at `0x6000_A000` cannot reach the port. |
@@ -330,6 +330,15 @@ converts each update to the panel's four greys (`HAVE_LCD_SHADOW_GREY`).
 
 ---
 
+## firmware/ — iPod Photo and Color (PP5020)
+
+| File | What changed | Why |
+| --- | --- | --- |
+| `export/config/ipodcolor.h` | Outside the bootloader: `HAVE_IDLE_SLEEP`, `HAVE_LCD_ENABLE`, `SLEEP_CURRENT_UA`, `USB_EXTRA_STACK` 0x400 and the COP worker threads, and outside the simulator `HAVE_DAC_STANDBY`, `HAVE_IDLE_SLEEP_LCD` and `HAVE_IDLE_SLEEP_CPU_IDLE`; `CODEC_SIZE` 1 MiB; `ICODE_ATTR_ALAC` empty; `HAVE_RECORDING`, `HAVE_RTC_ALARM` and the remote tuner commented out | The SoC and codec are the 4G's, and the declines match `ipodvideo.h`. The sleep current is the Video's figure until a run-down measures its own. |
+| `target/arm/ipod/lcd-color_nano.c` | Under `HAVE_LCD_ENABLE`: `lcd_enable(false)` paints the panel black, stops updates and puts a type 2 panel in standby; `lcd_active()`. New `lcd_slide_rect()` and the `lcd_hold_rect()` hook for **Screen Transitions** | **Idle sleep** and transitions. The standby sequences are Rockbox FS#10034's; types 1 and 3 were reported to wake scrambled with theirs, and type 0 is untested, so only type 2 stands by. |
+
+---
+
 ## firmware/ — TV output
 
 | File | What changed | Why |
@@ -541,7 +550,7 @@ Two upstream files reach the app layer by bare include name, through `api/` stub
 | File | What it is |
 | --- | --- |
 | `README.md`, `CLAUDE.md` | The fork's README, and an assistant's instructions. |
-| `build-hw.sh` | Clean build for `ipod6g`/`6g`, `ipodvideo`/`5g` or `ipod4g`/`4g`, with `--appsdir` and all seven bundle scripts. |
+| `build-hw.sh` | Clean build for `ipod6g`/`6g`, `ipodvideo`/`5g`, `ipodcolor`/`color` or `ipod4g`/`4g`, with `--appsdir` and all seven bundle scripts. |
 | `build-sim.sh` | The same for the simulator, unpacked into `simdisk/`, which it keeps across the clean. `win` uses `--type=as6`; plain `s6` gives a normal build. |
 | `bundle-theme.sh` | Adds the player's own themes, `default-config.cfg`, the default iconset and `icons/line_in.png` (new; Now Playing's picture for the USB sound card) to the zip. Deletes `classic_statusbar` (the directory and the loose `.sbs`/`.rsbs` beside it) and the plugin data `buildzip.pl` copies from `apps/plugins/`. The theme is named, not globbed, so a merge cannot start shipping stock themes. |
 | `bundle-help.sh` | Ships `settings-help.txt`. Without it every **Explain** is empty and nothing else looks wrong. |
@@ -552,11 +561,11 @@ Two upstream files reach the app layer by bare include name, through `api/` stub
 | `build-voices.sh` | Runs `make voice` in a build directory with Piper, for English and the eleven translations, into `voices.zip`. A voice is numbered by that build's language strings, so it is made per build. |
 | `bundle-tools.sh` | Adds `soundscan.exe`, `database_pb.exe` and `artcache_pb.exe`, rebuilt on each run against that player's own Windows simulator (its target and include folders read from the simulator's `Makefile`), and the host-built codecs soundscan loads, as `.rockbox/tools/`. A missing Windows simulator is reported, not fatal; a failed tool build is fatal; `release.sh` requires it. |
 | `build-bootloader.sh`, `tools/bootloader-installer/` | Builds both bootloaders and Windows `ipodpatcher.exe` and `mks5lboot.exe` from `utils/`, unchanged, and zips them with the install scripts and README as `podbox-bootloader.zip`. The 5G bootloader is passed to ipodpatcher by `install-5g.cmd`: embedding it needs every iPod model's bootloader beside it. |
-| `release.sh` | Builds the three players on the build server, verifies that each zip holds its own screen's themes and none of the other's, then replaces the `Simulator`, `Voices`, `Bootloader` and `latest` releases, in that order, then starts the workflow that replaces `Tools`. `--no-voices` leaves `Voices` as it is, `--no-tools` leaves `Tools`. |
+| `release.sh` | Builds the four players on the build server, verifies that each zip holds its own screen's themes and none of the other's, then replaces the `Simulator`, `Voices`, `Bootloader` and `latest` releases, in that order, then starts the workflow that replaces `Tools`. `--no-voices` leaves `Voices` as it is, `--no-tools` leaves `Tools`. |
 | `docs/CREDITS` | PodBox, RockPod, Spun, accessory protocol, car protocol, themes-and-fonts, speech, iPod Video display and RockWheel blocks above `For Rockbox:`, a heading this fork adds. Upstream's list below it is untouched, trailing newline included, so merges apply. |
 | `docs/LICENSES` | The CMU Pronouncing Dictionary's licence appended, for `cmudict.bin`. Upstream's text above it is untouched. |
 | `docs/podbox/` (new) | The fork's documents: user guides, `settings-help.txt`, the iAP source ledgers, this file and `upstream-commit-log.md`. |
-| `themes/` (new) | The themes `scrim`, `iclassic_square`, `scrim160` and `iclassic160`, each a folder holding `.rockbox/` with a README and screenshots, and `default-config.cfg` and `default-config-ipod4g.cfg`, the first-boot configs; `bundle-theme.sh` appends `scrim160.cfg` to the 4G's. `bundle-theme.sh` ships them and the config in the firmware zip: the first two for the colour iPods, the last two for the iPod 4G. |
+| `themes/` (new) | The themes `scrim`, `iclassic_square`, `scrim220`, `iclassic220`, `scrim160` and `iclassic160`, each a folder holding `.rockbox/` with a README and screenshots, and `default-config.cfg`, `default-config-ipodcolor.cfg` and `default-config-ipod4g.cfg`, the first-boot configs; `bundle-theme.sh` appends `scrim220.cfg` to the Photo's and `scrim160.cfg` to the 4G's, and ships each pair with its config in the firmware zip: the first two themes for the Classic and Video, the next two for the Photo, the last two for the 4G. The 220 pair take their larger faces from the first two. |
 | `.gitignore` | `/build*` narrowed to the build directories; local drafts, `dist/`, editor state and `build-bootloader.sh`'s output added. |
 | `wps/WPSLIST` | `cabbiev2` block removed, so it does not ship. `rockbox_failsafe` stays: it is the parse-failure fallback. |
 

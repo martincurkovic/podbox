@@ -74,7 +74,7 @@ SERVER=${PODBOX_BUILD_SERVER:-}
 # no username is written down here either.
 REMOTE_ROOT=${PODBOX_BUILD_ROOT:-podbox-release}
 
-TARGETS="ipod6g ipodvideo ipod4g"
+TARGETS="ipod6g ipodvideo ipodcolor ipod4g"
 
 # The four releases, reused forever. Their tags are moved to each commit built.
 RELEASE=latest
@@ -90,6 +90,7 @@ player_name() {
     case "$1" in
         ipod6g)    echo "iPod Classic 6G/7G" ;;
         ipodvideo) echo "iPod Video 5G/5.5G" ;;
+        ipodcolor) echo "iPod Photo and Color (4th gen)" ;;
         ipod4g)    echo "iPod 4G (greyscale)" ;;
     esac
 }
@@ -100,6 +101,7 @@ asset_name() {
     case "$1" in
         ipod6g)    echo "rockbox-ipod6g.zip" ;;
         ipodvideo) echo "rockbox-ipodvideo-5g.zip" ;;
+        ipodcolor) echo "rockbox-ipodcolor.zip" ;;
         ipod4g)    echo "rockbox-ipod4g.zip" ;;
     esac
 }
@@ -110,6 +112,7 @@ notools_asset_name() {
     case "$1" in
         ipod6g)    echo "rockbox-ipod6g-no-tools.zip" ;;
         ipodvideo) echo "rockbox-ipodvideo-5g-no-tools.zip" ;;
+        ipodcolor) echo "rockbox-ipodcolor-no-tools.zip" ;;
         ipod4g)    echo "rockbox-ipod4g-no-tools.zip" ;;
     esac
 }
@@ -122,6 +125,7 @@ map_name() {
     case "$1" in
         ipod6g)    echo "symbols-ipod6g.map" ;;
         ipodvideo) echo "symbols-ipodvideo-5g.map" ;;
+        ipodcolor) echo "symbols-ipodcolor.map" ;;
         ipod4g)    echo "symbols-ipod4g.map" ;;
     esac
 }
@@ -130,6 +134,7 @@ sim_asset_name() {
     case "$1" in
         ipod6g)    echo "simulator-ipod6g.zip" ;;
         ipodvideo) echo "simulator-ipodvideo-5g.zip" ;;
+        ipodcolor) echo "simulator-ipodcolor.zip" ;;
         ipod4g)    echo "simulator-ipod4g.zip" ;;
     esac
 }
@@ -139,6 +144,7 @@ voices_asset_name() {
     case "$1" in
         ipod6g)    echo "voices-ipod6g.zip" ;;
         ipodvideo) echo "voices-ipodvideo-5g.zip" ;;
+        ipodcolor) echo "voices-ipodcolor.zip" ;;
         ipod4g)    echo "voices-ipod4g.zip" ;;
     esac
 }
@@ -152,6 +158,12 @@ theme_want() {
                        .rockbox/themes/iclassic160.cfg \
                        .rockbox/wps/iclassic160.sbs \
                        .rockbox/fonts/LICENSE-Galmuri.txt ;;
+        ipodcolor) set -- .rockbox/themes/scrim220.cfg .rockbox/wps/scrim220.sbs \
+                       .rockbox/wps/scrim220/volband.bmp \
+                       .rockbox/fonts/22-noto-sans-medium.fnt \
+                       .rockbox/themes/iclassic220.cfg \
+                       .rockbox/wps/iclassic220.sbs \
+                       .rockbox/wps/iclassic220/battery.bmp ;;
         *)      set -- .rockbox/themes/scrim.cfg .rockbox/wps/scrim.sbs \
                        .rockbox/wps/scrim/volband.bmp \
                        .rockbox/themes/iclassic_square.cfg \
@@ -164,8 +176,9 @@ theme_want() {
 # The theme a simulator's simdisk starts on
 sim_theme() {
     case "$1" in
-        ipod4g) echo scrim160 ;;
-        *)      echo scrim ;;
+        ipod4g)    echo scrim160 ;;
+        ipodcolor) echo scrim220 ;;
+        *)         echo scrim ;;
     esac
 }
 
@@ -558,8 +571,9 @@ say "Checking the zips"
 for target in $TARGETS; do
     zip=$REMOTE_DIR/build-hw-$target/rockbox.zip
     case "$target" in
-        ipod4g) wrong='\.rockbox/themes/(scrim|iclassic_square)\.cfg' ;;
-        *)      wrong='\.rockbox/themes/(scrim160|iclassic160)\.cfg' ;;
+        ipod4g)    wrong='\.rockbox/themes/(scrim|iclassic_square|scrim220|iclassic220)\.cfg' ;;
+        ipodcolor) wrong='\.rockbox/themes/(scrim|iclassic_square|scrim160|iclassic160)\.cfg' ;;
+        *)         wrong='\.rockbox/themes/(scrim160|iclassic160|scrim220|iclassic220)\.cfg' ;;
     esac
     ssh "$SERVER" "
         set -e

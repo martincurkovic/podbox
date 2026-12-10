@@ -31,8 +31,9 @@ fi
 # both.
 #
 # The iPod 4G's 160x128 greyscale screen takes Scrim 160 and iClassic 160
-# instead, with a first-boot config of its own: Scrim's would start it on
-# Scrim's skins and 18px fonts.
+# instead, and the iPod Photo's 220x176 Scrim 220 and iClassic 220, each with a
+# first-boot config of its own: Scrim's would start it on skins made for
+# another screen.
 MODEL="$(sed -n 's/^export MODELNAME=//p' "$BUILDDIR/Makefile" 2>/dev/null)"
 if [ "$MODEL" = ipod4g ]; then
     THEMES="iclassic160 scrim160"
@@ -57,10 +58,12 @@ for theme in $THEMES; do
     fi
     cp -R "$ROOT/themes/$theme/.rockbox/." "$STAGE/.rockbox/"
 done
-# iClassic 220 draws in the 320x240 iClassic's faces, so they are not kept twice
+# The 220x176 themes draw in the 320x240 ones' faces, so they are not kept twice
 if [ "$MODEL" = ipodcolor ]; then
     mkdir -p "$STAGE/.rockbox/fonts"
-    cp "$ROOT/themes/iclassic_square/.rockbox/fonts/"* "$STAGE/.rockbox/fonts/"
+    cp "$ROOT/themes/iclassic_square/.rockbox/fonts/"* \
+       "$ROOT/themes/scrim/.rockbox/fonts/22-noto-sans-medium.fnt" \
+       "$STAGE/.rockbox/fonts/"
 fi
 # The firmware reads this only when the player has no config.cfg of its own,
 # so shipping it never takes an existing player's settings with it. Never

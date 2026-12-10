@@ -5,8 +5,8 @@
   </picture>
 </h1>
 
-**PodBox is Rockbox, reworked for the iPod Classic and iPod Video, and for the iPod 4G's
-greyscale screen.** Album covers and artist
+**PodBox is Rockbox, reworked for the iPod Classic and iPod Video, the iPod Photo, and the
+iPod 4G's greyscale screen.** Album covers and artist
 photos sit beside every list, and the whole interface takes its colours from whatever is
 playing.
 
@@ -23,10 +23,11 @@ audiobook, read eBooks, and play games made for the click wheel - all on the pla
 # Quick start
 
 1. Check you have an iPod Classic (6th or 7th generation), an iPod Video (5th or 5.5th
-   generation) or an iPod 4G with a greyscale screen, with the Rockbox bootloader installed
+   generation), an iPod Photo or Color, or an iPod 4G with a greyscale screen, with the Rockbox
+   bootloader installed
 2. Coming from Rockbox or RockPod? Read [what changes](#coming-from-rockbox-or-rockpod) first
-3. Download `rockbox-ipod6g.zip` (Classic), `rockbox-ipodvideo-5g.zip` (Video) or
-   `rockbox-ipod4g.zip` (4G) from the
+3. Download `rockbox-ipod6g.zip` (Classic), `rockbox-ipodvideo-5g.zip` (Video),
+   `rockbox-ipodcolor.zip` (Photo and Color) or `rockbox-ipod4g.zip` (4G) from the
    [latest release](https://github.com/anthonyfletcher/podbox/releases/tag/latest)
 4. Unzip it into the root of the iPod's disk, so that the `.rockbox` folder sits alongside your
    music, and eject
@@ -809,11 +810,24 @@ music**
 | iPod | Generation | Years |
 |---|---|---|
 | **iPod 4G**, greyscale screen | 4th gen | 2004 |
+| **iPod Photo** and **iPod Color**, colour screen | 4th gen | 2004–2005 |
 | **iPod Video** | 5th / 5.5th gen | 2005–2006 |
 | **iPod Classic** | 6th / 7th gen | 2007–2014 |
 
-Nothing else — not the iPod photo (coming soon), Nano, Mini, Shuffle or Touch. If you have one of those,
+Nothing else — not the Nano, Mini, Shuffle or Touch. If you have one of those,
 you want [Rockbox](https://www.rockbox.org) itself, which supports 80+ players.
+
+### On the iPod Photo and iPod Color
+
+PodBox on the Photo and Color is drawn for their 220x176 screen.
+
+- **Two themes made for it come in its zip**: Scrim 220, which it starts on, and iClassic 220 in
+  its three versions. Themes made for the other iPods do not fit its screen
+- **The Arcade's games are stretched** to the width of the screen, which softens them a little
+- **Asleep, the screen is blank.** On a type 2 screen the panel also powers down; on types 0, 1
+  and 3 it stays powered, so sleep uses more battery. `System > Debug > Hardware info` shows
+  yours as **LCD type**
+- **It starts from Rockbox's bootloader**; the PodBox bootloader does not cover it
 
 ### On the iPod 4G
 
@@ -822,7 +836,7 @@ you want [Rockbox](https://www.rockbox.org) itself, which supports 80+ players.
 The 4G runs the same PodBox, drawn for its 160x128 screen in four greys, black on white.
 
 - **Two themes made for it come in its zip**: Scrim 160, which it starts on, and iClassic 160.
-  Themes made for the colour iPods do not fit its screen
+  Themes made for the other iPods do not fit its screen
 - **Covers are drawn in the four greys.** `Settings > Appearance > Interface Elements >
   Art Dithering` chooses how: Smooth, Pattern or Classic
 - **`Settings > Appearance > Contrast`** sets how dark the screen draws
@@ -854,7 +868,7 @@ The 4G runs the same PodBox, drawn for its 160x128 screen in four greys, black o
 Download the zip for your player from the
 [latest release](https://github.com/anthonyfletcher/podbox/releases/tag/latest) —
 `rockbox-ipod6g.zip` for the Classic, `rockbox-ipodvideo-5g.zip` for the Video,
-`rockbox-ipod4g.zip` for the 4G — and unzip it into the root of the iPod's disk, so that the
+`rockbox-ipodcolor.zip` for the Photo and Color, `rockbox-ipod4g.zip` for the 4G — and unzip it into the root of the iPod's disk, so that the
 `.rockbox` folder sits alongside your music.
 
 The zips include three Windows tools (see [First run](#first-run)). If your browser or
