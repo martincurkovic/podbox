@@ -30,6 +30,8 @@
 #include "kernel.h"
 #include "system.h"
 #include "hwcompat.h"
+#include <string.h>
+#include "lcd-slide.h"
 #include "backlight-target.h"
 #ifdef HAVE_LCD_ENABLE
 #include "events.h"
@@ -227,6 +229,8 @@ void lcd_blit_yuv(unsigned char * const src[3],
     if (!lcd_on)
         return;
 #endif
+    if (lcd_hold_rect(x, y, width, height))
+        return;
 
     width  = (width  + 1) & ~1; /* ensure width is even  */
     height = (height + 1) & ~1; /* ensure height is even */
@@ -280,6 +284,46 @@ static void lcd_write_line(int count, unsigned long *src)
     } while (count > 0);
 }
 
+/* One row of the drawing region, `width` pixels (even), as a block of its own */
+static void lcd_write_row(int width, unsigned long *row)
+{
+    LCD2_BLOCK_CTRL   = 0x10000080;
+    LCD2_BLOCK_CONFIG = 0xc0010000 | (width * 2 - 1);
+    LCD2_BLOCK_CTRL   = 0x34000000;
+    lcd_write_line(width, row);
+    while (!(LCD2_BLOCK_CTRL & LCD2_BLOCK_READY));
+    LCD2_BLOCK_CONFIG = 0;
+}
+
+/* A screen transition's frame (lcd-slide.h). Each row is joined in a line
+ * buffer first: the block transfer takes whole words, and a screen's rows need
+ * not start on one. */
+bool lcd_slide_rect(int x, int y, int width, int height, int split,
+                    const fb_data *left, int left_x,
+                    const fb_data *right, int right_x)
+{
+    static unsigned long line[LCD_WIDTH/2];
+
+    if (width <= 0 || height <= 0)
+        return true;
+#ifdef HAVE_LCD_ENABLE
+    if (!lcd_on)
+        return false;
+#endif
+
+    lcd_setup_drawing_region(x, y, width, height);
+    for (int row = y; row < y + height; row++)
+    {
+        fb_data *out = (fb_data *)line;
+
+        memcpy(out, left + row * LCD_WIDTH + left_x, split * sizeof(*out));
+        memcpy(out + split, right + row * LCD_WIDTH + right_x,
+               (width - split) * sizeof(*out));
+        lcd_write_row(width, line);
+    }
+    return true;
+}
+
 /* Update a fraction of the display. */
 void lcd_update_rect(int x, int y, int width, int height)
 {
@@ -289,6 +333,8 @@ void lcd_update_rect(int x, int y, int width, int height)
     if (!lcd_on)
         return;
 #endif
+    if (lcd_hold_rect(x, y, width, height))
+        return;
 
     /* Ensure both x and width are even to be able to read 32-bit aligned 
      * data from lcd_framebuffer */
@@ -350,14 +396,7 @@ static void lcd_blank(void)
 
     lcd_setup_drawing_region(0, 0, LCD_WIDTH, LCD_HEIGHT);
     for (int y = 0; y < LCD_HEIGHT; y++)
-    {
-        LCD2_BLOCK_CTRL   = 0x10000080;
-        LCD2_BLOCK_CONFIG = 0xc0010000 | (sizeof(black) - 1);
-        LCD2_BLOCK_CTRL   = 0x34000000;
-        lcd_write_line(LCD_WIDTH, black);
-        while (!(LCD2_BLOCK_CTRL & LCD2_BLOCK_READY));
-        LCD2_BLOCK_CONFIG = 0;
-    }
+        lcd_write_row(LCD_WIDTH, black);
 }
 
 bool lcd_active(void)
@@ -400,6 +439,7 @@ void lcd_enable(bool on)
         lcd_standby(false);
         /* updates resume only now, the panel out of standby */
         lcd_on = true;
+        lcd_end_hold();
         lcd_update();
         send_event(LCD_EVENT_ACTIVATION, NULL);
         /* the frame is on the panel before the light is */
