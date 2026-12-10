@@ -1369,10 +1369,15 @@ void img_filter_apply_banded(fb_data *px, int w, int h,
 /* Spread a packed pixel so all three channels sit in one word with room to
  * add. Blue lands at bits 0-4, red at 11-15, green at 21-26; the gaps are
  * what let a sum of up to 32 of them stay separable, and what let a shift
- * divide all three at once. */
+ * divide all three at once. SPREAD() takes a pixel as the framebuffer holds it
+ * and COLLAPSE() gives one back, so a byte-swapped panel's is swapped on the
+ * way in and out. */
 #define SMASK       0x07E0F81FU
-#define SPREAD(p)   ((((uint32_t)(p)) | (((uint32_t)(p)) << 16)) & SMASK)
-#define COLLAPSE(s) ((uint16_t)(((s) | ((s) >> 16)) & 0xFFFFU))
+#define SPREAD_565(v) \
+    ((((uint32_t)(v)) | (((uint32_t)(v)) << 16)) & SMASK)
+#define SPREAD(p)   SPREAD_565((uint16_t)_LCD_UNSWAP_COLOR((uint16_t)(p)))
+#define COLLAPSE(s) ((uint16_t)_LCD_UNSWAP_COLOR( \
+    (uint16_t)(((s) | ((s) >> 16)) & 0xFFFFU)))
 
 /* One in each channel's field, so d * SPREAD_UNIT adds d to all three. */
 #define SPREAD_UNIT 0x00200801U

@@ -1477,6 +1477,7 @@ target/arm/ipod/button-clickwheel.c
 target/arm/ipod/backlight-4g_color.c
 target/arm/ipod/button-clickwheel.c
 target/arm/ipod/lcd-as-color-nano.S
+target/arm/ipod/lcd-slide-none.c
 #endif /* IPOD_COLOR */
 
 #ifdef IPOD_NANO

@@ -18,6 +18,7 @@
 #include <string.h>
 #include "card_text.h"
 #include "card_paint.h"
+#include "system.h"
 #include "grey_art.h"
 
 static card_paint_art_fn art_fn;

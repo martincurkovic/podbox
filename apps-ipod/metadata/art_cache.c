@@ -469,9 +469,10 @@ static unsigned short aat_sx[ART_CACHE_MULTI_MAX][ART_CACHE_MAX_DIM + 1];
 static uint32_t aat_recip[AAT_RECIP_MAX + 1];
 
 /* One output row: each of the dw pixels of out averages `rows` source rows of
- * src (sw pixels apart) across columns [sx[x], sx[x + 1]). ARM has it in
- * art_cache_arm.S; this is the simulator's, and the reference for that. */
-#ifdef CPU_ARM
+ * src (sw pixels apart) across columns [sx[x], sx[x + 1]). An RGB565 ARM has
+ * it in art_cache_arm.S; this is the simulator's and a byte-swapped panel's,
+ * and the reference for that. */
+#if defined(CPU_ARM) && LCD_PIXELFORMAT == RGB565
 void aat_avg_row(fb_data *out, const fb_data *src, int sw, int rows,
                  const unsigned short *sx, int dw, const uint32_t *recip);
 #else

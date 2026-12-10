@@ -1459,7 +1459,8 @@ static void nv_draw_banner(void)
     int rows = MIN(NV_BAN_H - back, edge), solid = MIN(rows, edge - NV_FADE);
     /* The page's colour with its green apart from its red and blue, so one
      * multiply blends all three */
-    uint32_t bg = ((uint32_t)nv.bg | ((uint32_t)nv.bg << 16)) & 0x07e0f81f;
+    uint32_t page = (uint16_t)_LCD_UNSWAP_COLOR((uint16_t)nv.bg);
+    uint32_t bg = (page | (page << 16)) & 0x07e0f81f;
     int y, x;
 
     if (rows <= 0)
@@ -1474,11 +1475,11 @@ static void nv_draw_banner(void)
 
         for (x = 0; x < NV_BAN_W; x++)
         {
-            uint32_t p = ((uint32_t)src[x] | ((uint32_t)src[x] << 16))
-                         & 0x07e0f81f;
+            uint32_t c = (uint16_t)_LCD_UNSWAP_COLOR((uint16_t)src[x]);
+            uint32_t p = (c | (c << 16)) & 0x07e0f81f;
 
             p = ((p * (32 - t) + bgt) >> 5) & 0x07e0f81f;
-            row[x] = (fb_data)(p | (p >> 16));
+            row[x] = _LCD_UNSWAP_COLOR((fb_data)(p | (p >> 16)));
         }
         d->bitmap_part(row, 0, 0, NV_BAN_W, 0, y, NV_BAN_W, 1);
     }

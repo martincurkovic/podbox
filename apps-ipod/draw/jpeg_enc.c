@@ -11,6 +11,7 @@
  ****************************************************************************/
 
 #include <string.h>
+#include "system.h"
 #include "jpeg_common.h"
 #include "jpeg_enc.h"
 

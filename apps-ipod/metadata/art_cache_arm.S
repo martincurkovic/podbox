@@ -4,11 +4,13 @@
  * ARM inner loop of the art cache's thumbnail reader, ARMv4 so one copy
  * serves both players. It is the C aat_avg_row() in art_cache.c with its sums
  * in registers; the C stays for the simulator and is the reference this is
- * checked against. RGB565 only, as both players are.
+ * checked against. RGB565 only; a byte-swapped panel runs the C.
  *
  *   aat_avg_row - one output row of the area-average downscale
  ****************************************************************************/
 #include "config.h"
+
+#if LCD_PIXELFORMAT == RGB565
 
     .syntax unified
     .section .text
@@ -110,3 +112,4 @@ aat_avg_row:
     add     sp, sp, #L_SIZE
     ldmfd   sp!, {r4-r11, pc}
     .size   aat_avg_row, .-aat_avg_row
+#endif /* RGB565 */

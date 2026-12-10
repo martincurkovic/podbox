@@ -37,6 +37,9 @@ MODEL="$(sed -n 's/^export MODELNAME=//p' "$BUILDDIR/Makefile" 2>/dev/null)"
 if [ "$MODEL" = ipod4g ]; then
     THEMES="iclassic160 scrim160"
     DEFAULT_CONFIG="default-config-ipod4g.cfg"
+elif [ "$MODEL" = ipodcolor ]; then
+    THEMES="scrim220"
+    DEFAULT_CONFIG="default-config-ipodcolor.cfg"
 else
     THEMES="iclassic_square scrim"
     DEFAULT_CONFIG="default-config.cfg"
@@ -61,8 +64,14 @@ done
 cp "$ROOT/themes/$DEFAULT_CONFIG" "$STAGE/.rockbox/default-config.cfg"
 # A `theme:` line only records the name, so the 4G's takes Scrim 160's
 # settings from the theme itself rather than a copy that could drift
-if [ "$MODEL" = ipod4g ]; then
-    cat "$ROOT/themes/scrim160/.rockbox/themes/scrim160.cfg" \
+# The Color's takes Scrim 220's the same way.
+case "$MODEL" in
+    ipod4g)    DEFAULT_THEME=scrim160 ;;
+    ipodcolor) DEFAULT_THEME=scrim220 ;;
+    *)         DEFAULT_THEME= ;;
+esac
+if [ -n "$DEFAULT_THEME" ]; then
+    cat "$ROOT/themes/$DEFAULT_THEME/.rockbox/themes/$DEFAULT_THEME.cfg" \
         >> "$STAGE/.rockbox/default-config.cfg"
 fi
 

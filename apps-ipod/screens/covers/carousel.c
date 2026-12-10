@@ -185,8 +185,9 @@ static void pf_update_dynamic_colors(void)
         pf_fg_color = (pix_t)(color_contrast(white, custom) >=
                               color_contrast(black, custom) ? white : black);
     }
-    pf_bg_rb = pf_bg_color & 0xf81f;
-    pf_bg_g  = pf_bg_color & 0x7e0;
+    unsigned bg = _LCD_UNSWAP_COLOR(pf_bg_color);
+    pf_bg_rb = bg & 0xf81f;
+    pf_bg_g  = bg & 0x7e0;
 }
 
 /* for fixed-point arithmetic, we need minimum 32-bit long
@@ -2331,10 +2332,11 @@ static inline pix_t fade_color(pix_t c, unsigned int fa, unsigned int frb,
                                unsigned int fg)
 {
     unsigned int result;
+    unsigned int p = _LCD_UNSWAP_COLOR(c);
 
-    result  = ((c & 0xf81f) * fa + frb) & 0xf81f00;
-    result |= ((c & 0x7e0)  * fa + fg)  & 0x7e000;
-    return result >> 8;
+    result  = ((p & 0xf81f) * fa + frb) & 0xf81f00;
+    result |= ((p & 0x7e0)  * fa + fg)  & 0x7e000;
+    return _LCD_UNSWAP_COLOR((pix_t)(result >> 8));
 }
 
 /**

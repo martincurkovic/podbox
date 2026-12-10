@@ -678,6 +678,7 @@ static long scrub_action(long button)
  * we suppress updates until the wps is activated again (the lcd driver will
  * call this hook to issue an instant update)
  * */
+#if defined(HAVE_LCD_ENABLE) || defined(HAVE_LCD_SLEEP)
 static void wps_lcd_activation_hook(unsigned short id, void *param)
 {
     (void)id;
@@ -686,6 +687,7 @@ static void wps_lcd_activation_hook(unsigned short id, void *param)
     /* force timeout in wps main loop, so that the update is instantly */
     button_queue_post(BUTTON_NONE, 0);
 }
+#endif
 
 static void gwps_leave_wps(bool theme_enabled)
 {
@@ -701,7 +703,9 @@ static void gwps_leave_wps(bool theme_enabled)
     }
 
     /* Play safe and unregister the hook */
+#if defined(HAVE_LCD_ENABLE) || defined(HAVE_LCD_SLEEP)
     remove_event(LCD_EVENT_ACTIVATION, wps_lcd_activation_hook);
+#endif
     /* unhandle statusbar update delay */
     sb_skin_set_update_delay(DEFAULT_UPDATE_DELAY);
 }
@@ -929,7 +933,9 @@ long gui_wps_show(void)
         if (restore)
         {
             restore = false;
+#if defined(HAVE_LCD_ENABLE) || defined(HAVE_LCD_SLEEP)
             add_event(LCD_EVENT_ACTIVATION, wps_lcd_activation_hook);
+#endif
         /* we remove the update delay since it's not very usable in the wps,
          * e.g. during volume changing or ffwd/rewind */
             sb_skin_set_update_delay(0);
@@ -1361,7 +1367,9 @@ long gui_wps_show_line_in(void)
         if (restore)
         {
             restore = false;
+#if defined(HAVE_LCD_ENABLE) || defined(HAVE_LCD_SLEEP)
             add_event(LCD_EVENT_ACTIVATION, wps_lcd_activation_hook);
+#endif
             sb_skin_set_update_delay(0);
             skin_request_full_update(WPS);
             skin_restart_input_timer();

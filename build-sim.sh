@@ -14,6 +14,7 @@ HOST="${2:-native}"
 case "$TARGET" in
     ipod6g|6g)    TARGET=ipod6g ;;
     ipodvideo|5g) TARGET=ipodvideo ;;
+    ipodcolor|color) TARGET=ipodcolor ;;
     ipod4g|4g)    TARGET=ipod4g ;;
     *)
         echo "Usage: $0 [ipod6g|6g|ipodvideo|5g|ipod4g|4g] [native|win]"
