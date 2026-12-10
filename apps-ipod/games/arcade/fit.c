@@ -3,7 +3,8 @@
  *
  * The stretch of fit.h. Each panel pixel covers a little less than a game
  * pixel: inside one it takes its colour, across two it mixes them by how much
- * of each it covers, so every stroke keeps the same weight.
+ * of each it covers, the mix pushed twice as far toward the larger part. That
+ * keeps strokes close to one weight with less blur than a plain average.
  ****************************************************************************/
 #include "config.h"
 #include "system.h"
@@ -53,7 +54,11 @@ void fit_begin(void)
         int over = (i + 1) * 160 - (s + 1) * LCD_WIDTH;
 
         from[i] = s;
-        share[i] = over > 0 ? over * 32 / 160 : 0;
+        if (over > 0) {
+            int w = over * 32 / 160 * 2 - 16;
+            share[i] = w < 0 ? 0 : w > 32 ? 32 : w;
+        } else
+            share[i] = 0;
     }
     held[0] = held[1] = -1;
 }
